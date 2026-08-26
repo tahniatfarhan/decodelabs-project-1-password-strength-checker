@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Strength Checker · DecodeLabs Project 1</title>
+<meta name="description" content="Client-side password strength evaluation tool — DecodeLabs Cyber Security Internship Project 1. Analyzes length, character types, common patterns, and provides security recommendations.">
+<meta property="og:title" content="Password Strength Checker — DecodeLabs Project 1">
+<meta property="og:description" content="Client-side password strength evaluation with real-time analysis. No data transmitted.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='30' y='45' width='40' height='35' rx='4' fill='%235eead4'/><circle cx='50' cy='35' r='18' fill='none' stroke='%235eead4' stroke-width='6'/><circle cx='50' cy='60' r='4' fill='%230b1020'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="terminal">
+    <div class="term-bar">
+      <span class="dot red"></span><span class="dot amber"></span><span class="dot teal"></span>
+      <span class="term-title">vault@decodelabs:~$ ./password-check</span>
+    </div>
+
+    <div class="term-body">
+      <header class="head">
+        <div class="shield" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="48" height="48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 4L8 16v16c0 14.4 10.24 27.84 24 32 13.76-4.16 24-17.6 24-32V16L32 4z" fill="rgba(94,234,212,0.12)" stroke="#5eead4" stroke-width="2"/>
+            <rect x="24" y="30" width="16" height="14" rx="2" fill="#5eead4" opacity="0.8"/>
+            <circle cx="32" cy="25" r="7" fill="none" stroke="#5eead4" stroke-width="2.5"/>
+            <circle cx="32" cy="36" r="2" fill="#0b1020"/>
+          </svg>
+        </div>
+        <h1>Password Strength Checker</h1>
+        <p>Client-side password risk evaluation for the DecodeLabs Cyber Security Internship, Project&nbsp;1.</p>
+      </header>
+
+      <label for="password">$ enter password</label>
+      <div class="input-row">
+        <input type="password" id="password" placeholder="type a password to evaluate…" autocomplete="off" spellcheck="false">
+        <button type="button" id="toggleBtn" aria-label="Show password" aria-pressed="false">show</button>
+      </div>
+
+      <div class="meter-row">
+        <span>strength</span>
+        <span id="strengthLabel">— idle —</span>
+      </div>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meterTrack">
+        <div id="meterFill"></div>
+      </div>
+
+      <div class="score-row" id="scoreRow">
+        <span class="score-label">score</span>
+        <span class="score-value" id="scoreValue">—</span>
+        <span class="score-max">/ 100</span>
+      </div>
+
+      <h2 class="section-title">Requirement Checks</h2>
+      <ul class="checks" id="checks">
+        <li data-req="length"><span class="mark" aria-hidden="true">○</span> at least 8 characters</li>
+        <li data-req="upper"><span class="mark" aria-hidden="true">○</span> an uppercase letter</li>
+        <li data-req="lower"><span class="mark" aria-hidden="true">○</span> a lowercase letter</li>
+        <li data-req="number"><span class="mark" aria-hidden="true">○</span> a number</li>
+        <li data-req="symbol"><span class="mark" aria-hidden="true">○</span> a symbol</li>
+      </ul>
+
+      <h2 class="section-title">Enhanced Analysis</h2>
+      <ul class="checks enhanced" id="enhancedChecks">
+        <li data-req="variety"><span class="mark" aria-hidden="true">○</span> <span class="req-text">character variety (3+ types)</span></li>
+        <li data-req="noRepeat"><span class="mark" aria-hidden="true">○</span> <span class="req-text">no excessive repeats (aaa, 111)</span></li>
+        <li data-req="noSequence"><span class="mark" aria-hidden="true">○</span> <span class="req-text">no sequential patterns (abc, 123)</span></li>
+        <li data-req="notCommon"><span class="mark" aria-hidden="true">○</span> <span class="req-text">not a common password</span></li>
+        <li data-req="longEnough"><span class="mark" aria-hidden="true">○</span> <span class="req-text">12+ characters (recommended)</span></li>
+      </ul>
+
+      <div class="detail-grid" id="detailGrid">
+        <div class="detail-card">
+          <span class="detail-label">length</span>
+          <span class="detail-value" id="detailLength">0</span>
+        </div>
+        <div class="detail-card">
+          <span class="detail-label">types used</span>
+          <span class="detail-value" id="detailTypes">0/4</span>
+        </div>
+        <div class="detail-card">
+          <span class="detail-label">unique chars</span>
+          <span class="detail-value" id="detailUnique">0</span>
+        </div>
+        <div class="detail-card">
+          <span class="detail-label">est. entropy</span>
+          <span class="detail-value" id="detailEntropy">0 bits</span>
+        </div>
+      </div>
+
+      <p class="feedback" id="feedback">Start typing to see a live evaluation. Nothing you type here is stored, logged, or sent anywhere — everything runs in this browser tab.</p>
+
+      <div class="recommendations" id="recommendations" style="display:none;">
+        <h2 class="section-title">Recommendations</h2>
+        <ul id="recList"></ul>
+      </div>
+
+      <details class="disclaimer">
+        <summary>Security Disclaimer</summary>
+        <ul>
+          <li>This is an <strong>educational</strong> password-strength evaluation tool.</li>
+          <li>Strength estimation is heuristic — a "Strong" result does not guarantee a password is unbreakable.</li>
+          <li>Real password systems should use secure password hashing (e.g., bcrypt, Argon2) and modern authentication controls (MFA).</li>
+          <li>Passwords should never be transmitted unnecessarily.</li>
+          <li>This tool runs entirely client-side — no data leaves your browser.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <footer>DecodeLabs Cyber Security Internship — Project 1 · Password Strength Checker · Tahniat Farhan</footer>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
